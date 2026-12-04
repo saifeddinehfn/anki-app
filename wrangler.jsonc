@@ -1,7 +1,17 @@
 {
   "name": "saif-flash-cards",
+  "main": "worker/index.mjs",
   "compatibility_date": "2026-11-18",
   "assets": {
-    "directory": "./out"
-  }
+    "directory": "./out",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "COACH_LIMITS", "class_name": "CoachLimits" }]
+  },
+  "migrations": [{ "tag": "learn-french-coach-v1", "new_sqlite_classes": ["CoachLimits"] }],
+  "vars": { "OPENAI_MODEL": "gpt-6.2-sol" },
+  "observability": { "enabled": true }
 }
+

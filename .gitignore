@@ -1,0 +1,11 @@
+node_modules/
+.next/
+out/
+.wrangler/
+.env*
+.dev.vars*
+!.env.example
+coverage/
+*.log
+__pycache__/
+*.pyc
