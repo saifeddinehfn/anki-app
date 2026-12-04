@@ -47,7 +47,7 @@ export default function CoachSheet({ context = {}, state, onClose, onLesson, onS
       {available && <div className="coach-card stack">
         <h3>Pratiquer ici</h3>
         {!token && <p className="caption">Le coach intégré utilise votre accès privé. Le texte envoyé sera traité par OpenAI uniquement lorsque vous appuyez sur ce bouton.</p>}
-        <label>Code d’accès privé<input type="password" autoComplete="off" maxLength={200} value={token} onChange={e => setToken(e.target.value)} placeholder="Votre code d’accès au coach"/></label>
+        <label>Code d’accès privé<input type="password" autoComplete="off" maxLength={512} value={token} onChange={e => setToken(e.target.value)} placeholder="Votre code d’accès au coach"/></label>
         <Button icon="spark" disabled={busy} onClick={request}>{busy ? 'Le coach prépare sa réponse…' : mode === 'lesson' ? 'Créer ma séance' : mode === 'feedback' ? 'Obtenir un retour' : 'Comprendre cette phrase'}</Button>
         <p className="caption">Votre code reste dans cet onglet. Aucune clé OpenAI n’est enregistrée dans l’application.</p>
       </div>}
