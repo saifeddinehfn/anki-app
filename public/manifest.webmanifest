@@ -1,0 +1,13 @@
+{
+  "id": "/",
+  "name": "Learn French",
+  "short_name": "Learn French",
+  "description": "Votre français, un peu chaque jour.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#ffffff",
+  "icons": [{ "src": "/learn-french-logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }]
+}

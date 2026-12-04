@@ -1,17 +1,25 @@
 
 {
-  "name": "anki-app",
-  "version": "1.0.0",
+  "name": "learn-french",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start"
+    "start": "next start",
+    "test": "node --test tests/*.test.mjs",
+    "test:ui": "node tests/ui-flows.cjs && node tests/practice-flows.cjs"
   },
   "dependencies": {
     "next": "16.4.6",
     "react": "19.2.0",
     "react-dom": "19.2.0",
     "@supabase/supabase-js": "2.81.1"
-  }
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "jsdom": "31.0.1"
+  },
+  "engines": { "node": ">=22.14.0" }
 }
+
