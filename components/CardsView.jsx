@@ -32,13 +32,17 @@ export function CardEditor({ card, onSave, onClose, level = 'A2' }) {
   </Sheet>;
 }
 
-export default function CardsView({ state, setState, now, speech, toast, onCoach, requestedMode = 'review' }) {
+export default function CardsView({ state, setState, now, speech, toast, onCoach, requestedMode = 'review', language = 'fr' }) {
   const [mode, setMode] = useState(requestedMode), [editing, setEditing] = useState(null), [deleting, setDeleting] = useState(null), [revealed, setRevealed] = useState(false), [direction, setDirection] = useState('understand'), [search, setSearch] = useState(''), [listLimit, setListLimit] = useState(25), [reviewed, setReviewed] = useState(0);
+  const ar=language==='ar';
   const ratingLock = useRef('');
   const due = useMemo(() => computeDue(state.cards, Math.max(now, Date.now())), [state.cards, now]);
   const active = due[0];
   const correction = active?.deck === 'Mes corrections';
   const choices = active ? reviewPreview(active, now) : null;
+  const today=dayKey(now);
+  const newToday=state.cards.filter(c=>dayKey(c.createdAt||0)===today&&c.reviews===0).length;
+  const newLimit=state.profile.newCardsPerDay||10;
   useEffect(() => { setMode(requestedMode); }, [requestedMode]);
   useEffect(() => { setRevealed(false); ratingLock.current = ''; speech.stop(); }, [active?.id, active?.reviews, direction]);
   const filtered = useMemo(() => {
@@ -76,9 +80,10 @@ export default function CardsView({ state, setState, now, speech, toast, onCoach
     setState(s => mergeImportedCards(s, starters)); setMode('review'); toast('5 expressions de départ ajoutées.');
   }
   return <div className="page">
-    <header className="page-header"><div><div className="eyebrow">Mémoriser pour parler</div><h1>Mes cartes</h1><p className="muted">Retrouver les mots au bon moment.</p></div><Button icon="plus" className="small" onClick={() => setEditing({})}>Ajouter</Button></header>
+    <header className="page-header"><div><div className="eyebrow">Mémoriser pour parler</div><h1>{ar?'بطاقاتي':'Mes cartes'}</h1><p className="muted">{ar?'راجع البطاقات القديمة قبل ما تزيد جمل جديدة.':'Retrouver les mots au bon moment.'}</p></div><Button icon="plus" className="small" onClick={() => setEditing({})}>Ajouter</Button></header>
+    <div className="anki-hints"><Pill tone="neutral">{ar?'للمراجعة':'À revoir'} : {due.length}</Pill><Pill tone="neutral">{ar?'الجديد اليوم':'Nouvelles aujourd’hui'} : {newToday}/{newLimit}</Pill><span className="caption">{ar?'ابدأ بالمراجعة، ومن بعد 5 حتى 10 جمل من الحياة اليومية.':'Priorité aux révisions. Ajoutez seulement 5 à 10 phrases utiles par jour.'}</span></div>
     <div className="tabs" role="tablist" aria-label="Mes cartes">
-      {[['review', 'À réviser' + (due.length ? ' · ' + due.length : '')], ['mine', 'Mes cartes'], ['library', '10 000 phrases']].map(([id, label]) => <button key={id} role="tab" aria-selected={mode === id} onClick={() => { setMode(id); speech.stop(); }}>{label}</button>)}
+      {[['review', (ar?'المراجعة':'À réviser') + (due.length ? ' · ' + due.length : '')], ['mine', ar?'بطاقاتي':'Mes cartes'], ['library', ar?'10 000 جملة':'10 000 phrases']].map(([id, label]) => <button key={id} role="tab" aria-selected={mode === id} onClick={() => { setMode(id); speech.stop(); }}>{label}</button>)}
     </div>
     {mode === 'review' && <section aria-label="Révision des cartes">
       {!active ? <div className="panel"><Empty icon={state.cards.length ? 'check' : 'cards'} title={state.cards.length ? 'C’est bon pour le moment !' : 'Vos premiers mots, vos premières cartes.'} action={<div className="row wrap">{!state.cards.length && <Button icon="plus" onClick={seed}>Commencer avec 5 expressions</Button>}<Button tone="secondary" onClick={() => setMode('library')}>Explorer les phrases</Button></div>}><p>{state.cards.length ? 'Les cartes reviennent lorsqu’elles sont à revoir. Continuez avec une séance d’écoute ou de conversation.' : 'Choisissez quelques expressions qui vous servent vraiment. Les anciennes cartes de ce navigateur sont conservées.'}</p>{state.cards.some(c => !c.suspended && c.dueAt > now) && <p className="caption">Prochaine révision : {new Date(Math.min(...state.cards.filter(c => !c.suspended && c.dueAt > now).map(c => c.dueAt))).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short', timeZone: 'Africa/Casablanca' })}.</p>}</Empty></div> : <>
@@ -90,7 +95,7 @@ export default function CardsView({ state, setState, now, speech, toast, onCoach
           {revealed ? <div className="answer">{correction ? <><span lang="fr">{active.back}</span><div className="row" style={{ justifyContent: 'center', marginTop: 14 }}><IconButton name={speech.playing === active.id ? 'stop' : 'volume'} label="Écouter la forme correcte" onClick={() => speech.playing === active.id ? speech.stop() : speech.speak(active.back, { id: active.id, rate: state.profile.speechRate })}/></div></> : direction === 'produce' ? <><span lang="fr">{active.front}</span><div className="row" style={{ justifyContent: 'center', marginTop: 14 }}><IconButton name={speech.playing === active.id ? 'stop' : 'volume'} label="Écouter la réponse" onClick={() => speech.playing === active.id ? speech.stop() : speech.speak(active.front, { id: active.id })}/></div></> : <Meaning text={active.back}/>} {active.notes && <p className="caption" dir="auto">{active.notes}</p>}</div> : <><Button icon="eye" onClick={() => setRevealed(true)}>Voir la réponse</Button><p className="caption">Essayez d’abord de répondre à voix haute.</p></>}
         </div>
         {revealed && <><p className="caption" style={{ textAlign: 'center', marginTop: 20 }}>Avez-vous retrouvé la réponse sans aide ?</p><div className="rating-grid">{[['again', 'À revoir'], ['hard', 'Difficile'], ['good', 'Bien'], ['easy', 'Facile']].map(([id, label]) => <button className="rating-button" key={id} onClick={() => rate(id)}><span>{label}</span><small>{choices[id].label}</small></button>)}</div></>}
-        <p className="caption" style={{ marginTop: 18 }}>Une révision difficile revient plus tôt. Une réponse bien retrouvée espace la suivante.</p>
+        <p className="caption" style={{ marginTop: 18 }}>{ar?'Again إلا نسيت، Hard إذا صحيحة بصعوبة، Good إذا صحيحة، Easy إذا جاوبتي فوراً.':'Again si oubli, Hard si juste mais difficile, Good si rappel correct, Easy si rappel immédiat. Le calendrier est inspiré de SM-2, pas d’Anki FSRS.'}</p>
       </>}
     </section>}
     {mode === 'mine' && <section>

@@ -10,13 +10,17 @@ import CoachSheet from '../components/CoachSheet';
 import SettingsSheet, { exportBackup } from '../components/SettingsSheet';
 import useSpeech from '../components/useSpeech';
 import MistakeNotebook from '../components/MistakeNotebook';
+import StudyPlan from '../components/StudyPlan';
+import FocusTimer, {MiniFocus} from '../components/FocusTimer';
+import useFocus from '../components/useFocus';
 
 const NAV = [
   { id: 'today', label: 'Aujourd’hui', icon: 'home' },
   { id: 'cards', label: 'Mes cartes', icon: 'cards' },
   { id: 'practice', label: 'Pratiquer', icon: 'headphones' },
-  { id: 'progress', label: 'Parcours', icon: 'path' },
+  { id: 'progress', label: 'Programme', icon: 'path' },
 ];
+const AR_NAV={today:'اليوم',cards:'البطاقات',practice:'التمارين',progress:'البرنامج'};
 const PILLARS = [
   { id: 'input', title: 'Écouter & comprendre', short: 'Comprendre', ar: 'استقبال اللغة وفهمها', icon: 'headphones', detail: 'Des histoires à votre portée.' },
   { id: 'shadowing', title: 'Imiter à voix haute', short: 'Imiter', ar: 'محاكاة النطق والإيقاع', icon: 'mic', detail: 'Le rythme avant la perfection.' },
@@ -67,6 +71,7 @@ function useLearningState() {
 
 export default function Home() {
   const { state, setState, warning, setWarning } = useLearningState();
+  const [language,setLanguage]=useState('fr');
   const [tab, setTab] = useState('today'), [cardMode, setCardMode] = useState('review'), [now, setNow] = useState(Date.now()), [settings, setSettings] = useState(false), [welcome, setWelcome] = useState(false), [coach, setCoach] = useState(null), [lessonChooser, setLessonChooser] = useState(false), [practice, setPractice] = useState(null), [toastMessage, setToastMessage] = useState(null), [online, setOnline] = useState(true);
   const initialized = useRef(false), toastTimer = useRef(null), main = useRef(null);
   const speech = useSpeech();
@@ -81,6 +86,9 @@ export default function Home() {
     clearTimeout(toastTimer.current); setToastMessage({ message, action, actionLabel });
     toastTimer.current = setTimeout(() => setToastMessage(null), action ? 12000 : 4500);
   }, []);
+  const focus=useFocus({state,setState,toast});
+  useEffect(()=>{try{if(localStorage.getItem('learn-french-ui-lang')==='ar')setLanguage('ar');}catch{}},[]);
+  function switchLanguage(){const next=language==='ar'?'fr':'ar';setLanguage(next);try{localStorage.setItem('learn-french-ui-lang',next);}catch{}if(next==='ar')setState(s=>({...s,profile:{...s.profile,arabicHelp:true}}));}
   useEffect(() => {
     if (!state || initialized.current) return;
     initialized.current = true;
@@ -151,42 +159,44 @@ export default function Home() {
   if (!state) return <main className="loading"><img src="/learn-french-logo.png" alt="Learn French"/><p>Préparons votre français…</p></main>;
   return <div className="app-shell">
     <a className="skip-link" href="#main-content">Aller au contenu</a>
-    <aside className="sidebar"><Brand/><nav className="side-nav" aria-label="Navigation principale">{NAV.map(n => <button key={n.id} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}><Icon name={n.icon}/><span>{n.label}</span></button>)}</nav><div className="side-bottom"><div className="sidebar-note"><strong>Un peu chaque jour.</strong><span>Comprendre, retenir, puis oser parler.</span><div style={{ marginTop: 13 }}><Pill>Jour {plan.day} / {plan.totalDays}</Pill></div></div><Button tone="ghost" icon="settings" onClick={() => setSettings(true)}>Mes préférences</Button><p className="caption tiny">Learn French · 2.0</p></div></aside>
+    <aside className="sidebar"><Brand/><nav className="side-nav" aria-label="Navigation principale">{NAV.map(n => <button key={n.id} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}><Icon name={n.icon}/><span>{language==='ar'?AR_NAV[n.id]:n.label}</span></button>)}</nav><div className="side-bottom"><div className="sidebar-note"><strong>Un peu chaque jour.</strong><span>Comprendre, retenir, puis oser parler.</span><div style={{ marginTop: 13 }}><Pill>Jour {plan.day} / {plan.totalDays}</Pill></div></div><Button tone="ghost" icon="settings" onClick={() => setSettings(true)}>Mes préférences</Button><p className="caption tiny">Learn French · 2.0</p></div></aside>
     <div className="app-body">
-      <header className="topbar"><Brand/><div className="topbar-caption">VOTRE FRANÇAIS, AU QUOTIDIEN</div><div className="topbar-actions"><Pill>{state.profile.level} · Objectif C1</Pill><button className="arabic-toggle" aria-pressed={state.profile.arabicHelp} aria-label="Afficher ou masquer l’aide en arabe" onClick={() => setState(s => ({ ...s, profile: { ...s.profile, arabicHelp: !s.profile.arabicHelp } }))}>العربية</button><IconButton name="settings" label="Mes préférences" onClick={() => setSettings(true)}/></div></header>
+      <header className="topbar"><Brand/><div className="topbar-caption">VOTRE FRANÇAIS, AU QUOTIDIEN</div><div className="topbar-actions"><Pill>{state.profile.level} · Objectif C1</Pill><button className="arabic-toggle" aria-pressed={state.profile.arabicHelp} aria-label="Changer la langue d’affichage" onClick={switchLanguage}>{language==='ar'?'Français':'العربية'}</button><IconButton name="settings" label="Mes préférences" onClick={() => setSettings(true)}/></div></header>
       <main id="main-content" ref={main} tabIndex={-1}>
         {!online && <p className="notice storage-warning" role="status">Vous êtes hors connexion. Les contenus déjà consultés restent disponibles ; le coach et les nouveaux niveaux attendront votre retour en ligne.</p>}
         {warning && <div className="notice error storage-warning" role="alert"><p>{warning}</p><div className="row wrap"><Button tone="ghost" className="small" onClick={() => exportBackup(state)}>Exporter mes données</Button><Button tone="ghost" className="small" onClick={() => setWarning('')}>Fermer le message</Button></div></div>}
         {speech.error && <p className="notice error storage-warning" role="alert">{speech.error}</p>}
-        {tab === 'today' && <Today state={state} date={date} plan={plan} stats={stats} lesson={dailyLesson} speech={speech} onStart={startLesson} onNavigate={navigate} onSavePhrase={savePhrase} onCoach={() => setCoach({ mode: 'lesson', lesson: dailyLesson })}/>}
-        {tab === 'cards' && <CardsView state={state} setState={setState} now={now} speech={speech} toast={toast} onCoach={setCoach} requestedMode={cardMode}/>}
+        {tab === 'today' && <Today language={language} state={state} date={date} plan={plan} stats={stats} lesson={dailyLesson} speech={speech} onStart={startLesson} onNavigate={navigate} onSavePhrase={savePhrase} onCoach={() => setCoach({ mode: 'lesson', lesson: dailyLesson })}/>}
+        {focus.draft && <MiniFocus draft={focus.draft} language={language} onOpen={()=>focus.setOpen(true)}/>}
+        {tab === 'cards' && <CardsView language={language} state={state} setState={setState} now={now} speech={speech} toast={toast} onCoach={setCoach} requestedMode={cardMode}/>}
         {tab === 'practice' && <PracticeView key={activeLesson.id} state={state} lesson={activeLesson} step={practice?.step || 'input'} onStepChange={step => { speech.stop(); setPractice({ lessonId: activeLesson.id, step }); }} onComplete={complete} onSavePhrase={savePhrase} onJournal={saveJournal} onCoach={setCoach} onExit={() => navigate('today')} speech={speech} onChangeLesson={() => setLessonChooser(true)}/>}
-        {tab === 'progress' && <Progress state={state} setState={setState} toast={toast} onNavigate={navigate} plan={plan} stats={stats} date={date} onCoach={setCoach} onStart={startLesson} onSettings={() => setSettings(true)} customLessons={customLessons}/>}
+        {tab === 'progress' && <><StudyPlan state={state} setState={setState} now={now} language={language} toast={toast} onTimer={focus.start} onNavigate={navigate} onLesson={()=>startLesson()} onCoach={setCoach}/><div className="study-old-progress"><Progress state={state} setState={setState} toast={toast} onNavigate={navigate} plan={plan} stats={stats} date={date} onCoach={setCoach} onStart={startLesson} onSettings={() => setSettings(true)} customLessons={customLessons}/></div></>}
       </main>
       <p className="footer-note">Le français se construit aussi dans la vraie vie.</p>
     </div>
-    <nav className="bottom-nav" aria-label="Navigation mobile">{NAV.map(n => <button key={n.id} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}><Icon name={n.icon}/><span>{n.label}</span></button>)}</nav>
+    <nav className="bottom-nav" aria-label="Navigation mobile">{NAV.map(n => <button key={n.id} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}><Icon name={n.icon}/><span>{language==='ar'?AR_NAV[n.id]:n.label}</span></button>)}</nav>
     {toastMessage && <div className="toast" role="status"><span>{toastMessage.message}</span>{toastMessage.action && <button onClick={() => { toastMessage.action(); setToastMessage(null); }}>{toastMessage.actionLabel}</button>}</div>}
     {(settings || welcome) && <SettingsSheet key={welcome ? 'welcome' : 'settings'} state={state} setState={setState} firstRun={welcome} speech={speech} toast={toast} onClose={() => { setSettings(false); setWelcome(false); }} onCoach={() => { setSettings(false); setCoach({ mode: 'lesson', lesson: dailyLesson }); }}/>}
+    {focus.draft && focus.open && <FocusTimer draft={focus.draft} setDraft={focus.setDraft} language={language} onClose={focus.close} onSave={focus.save} onCancel={focus.discard}/>}
     {coach && <CoachSheet context={coach} state={state} toast={toast} onClose={() => setCoach(null)} onLesson={acceptLesson} onSavePhrase={savePhrase}/>}
     {lessonChooser && <LessonChooser level={state.profile.level} lessons={[...customLessons, ...LESSONS]} onClose={() => setLessonChooser(false)} onChoose={startLesson} onCoach={() => { setLessonChooser(false); setCoach({ mode: 'lesson' }); }}/>}
   </div>;
 }
 
-function Today({ state, date, plan, stats, lesson, speech, onStart, onNavigate, onSavePhrase, onCoach }) {
+function Today({ language='fr', state, date, plan, stats, lesson, speech, onStart, onNavigate, onSavePhrase, onCoach }) {
   const [showMeaning, setShowMeaning] = useState(false);
   const phrase = lesson.chunks[(plan.day - 1) % lesson.chunks.length];
   const completed = stats.today.completedPillars;
   const labelDate = new Date(date + 'T12:00:00Z').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'Africa/Casablanca' });
   const started = state.events.some(e => e.lessonId === lesson.id && e.date === date);
   return <section className="page">
-    <header className="page-header"><div><div className="eyebrow">{labelDate}</div><h1>On parle français ?</h1><p className="muted">Une séance. Quatre façons de progresser.</p></div><Pill tone="neutral">Jour {plan.day}</Pill></header>
+    <header className="page-header"><div><div className="eyebrow">{labelDate}</div><h1>{language==='ar'?'واش نهضرو الفرنسية اليوم؟':'On parle français ?'}</h1><p className="muted">{language==='ar'?'سمع، كرر، راجع، وعبر بكلامك.':'Une séance. Quatre façons de progresser.'}</p></div><Pill tone="neutral">Jour {plan.day}</Pill></header>
     <div className="today-layout">
       <div className="today-main">
-        <article className="hero"><div><div className="hero-label"><Icon name="book" size={18}/> VOTRE SÉANCE DU JOUR <Pill tone="white">{lesson.level}</Pill></div><h2>{lesson.title}</h2><p className="hero-description">{state.profile.arabicHelp ? <Arabic>{lesson.summaryAr}</Arabic> : 'Comprenez une situation, retenez quelques expressions et racontez-la avec vos propres mots.'}</p><Button tone="white" icon="play" onClick={() => onStart(lesson, PILLARS.find(p => !completed.includes(p.id))?.id || 'input')}>{started ? 'Continuer ma séance' : 'Commencer ma séance'}</Button></div><div className="hero-art" aria-hidden="true"><img src="/learn-french-logo.png" alt=""/></div></article>
-        <div><div className="section-heading"><div><h2>Votre routine, en quatre temps</h2><p className="caption">{plan.isWeekend ? (plan.dailyMinutes / 60).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' h disponibles, à répartir dans la journée.' : plan.dailyMinutes + ' minutes prévues aujourd’hui.'}</p></div></div><div className="pillar-grid">{PILLARS.map(p => <button key={p.id} className="pillar-card" onClick={() => onStart(lesson, p.id)}><div className="pillar-top"><span className="pillar-icon"><Icon name={p.icon}/></span>{completed.includes(p.id) ? <span className="complete-tag"><Icon name="check" size={16}/> Fait</span> : <Pill tone="neutral">{plan.activities.find(a => a.id === p.id)?.minutes} min</Pill>}</div><div><h3>{p.title}</h3>{state.profile.arabicHelp && <Arabic>{p.ar}</Arabic>}</div><p className="caption">{p.detail}</p></button>)}</div></div>
+        <article className="hero"><div><div className="hero-label"><Icon name="book" size={18}/> {language==='ar'?'درس اليوم':'VOTRE SÉANCE DU JOUR'} <Pill tone="white">{lesson.level}</Pill></div><h2>{lesson.title}</h2><p className="hero-description">{state.profile.arabicHelp ? <Arabic>{lesson.summaryAr}</Arabic> : 'Comprenez une situation, retenez quelques expressions et racontez-la avec vos propres mots.'}</p><Button tone="white" icon="play" onClick={() => onStart(lesson, PILLARS.find(p => !completed.includes(p.id))?.id || 'input')} >{language==='ar'?(started?'كمل الدرس':'بدا درس اليوم'):(started?'Continuer ma séance':'Commencer ma séance')}</Button></div><div className="hero-art" aria-hidden="true"><img src="/learn-french-logo.png" alt=""/></div></article>
+        <div><div className="section-heading"><div><h2>{language==='ar'?'التمارين الأربعة':'Votre routine, en quatre temps'}</h2><p className="caption">{plan.isWeekend ? (plan.dailyMinutes / 60).toLocaleString('fr-FR', { maximumFractionDigits: 1 }) + ' h disponibles, à répartir dans la journée.' : plan.dailyMinutes + ' minutes prévues aujourd’hui.'}</p></div></div><div className="pillar-grid">{PILLARS.map(p => <button key={p.id} className="pillar-card" onClick={() => onStart(lesson, p.id)}><div className="pillar-top"><span className="pillar-icon"><Icon name={p.icon}/></span>{completed.includes(p.id) ? <span className="complete-tag"><Icon name="check" size={16}/> Fait</span> : <Pill tone="neutral">{plan.activities.find(a => a.id === p.id)?.minutes} min</Pill>}</div><div><h3>{p.title}</h3>{state.profile.arabicHelp && <Arabic>{p.ar}</Arabic>}</div><p className="caption">{p.detail}</p></button>)}</div></div>
         <div className="reminder-card"><span className="pillar-icon"><Icon name="cards"/></span><div><strong>{stats.dueCount ? stats.dueCount + ' cartes vous attendent' : 'Vos expressions, toujours à portée'}</strong><p className="caption">Retrouver avant de relire.</p></div><IconButton name="chevron" label="Ouvrir mes révisions" onClick={() => onNavigate('cards')}/></div>
-        <article className="coach-card"><div className="row"><span className="pillar-icon"><Icon name="spark"/></span><div><h3>Et si on parlait de votre journée ?</h3><p className="caption">Votre coach transforme le quotidien en pratique.</p></div></div><div className="row wrap" style={{ marginTop: 18 }}><Button tone="secondary" icon="chat" onClick={onCoach}>Pratiquer avec ChatGPT</Button><Button tone="ghost" icon="edit" onClick={() => onNavigate('progress')}>Mon carnet d’erreurs</Button></div></article>
+        <article className="coach-card"><div className="row"><span className="pillar-icon"><Icon name="spark"/></span><div><h3>Et si on parlait de votre journée ?</h3><p className="caption">Votre coach transforme le quotidien en pratique.</p></div></div><div className="row wrap" style={{ marginTop: 18 }}><Button tone="secondary" icon="chat" onClick={onCoach}>Pratiquer avec ChatGPT</Button><Button tone="ghost" icon="edit" onClick={() => onNavigate('progress')}>{language==='ar'?'البرنامج والمؤقت':'Programme et minuteur'}</Button></div></article>
       </div>
       <div className="today-aside">
         <section className="panel"><div className="panel-header"><h3>Aujourd’hui</h3><Pill tone="neutral">{state.profile.level}</Pill></div><div className="daily-progress"><ProgressRing value={completed.length * 25} label={completed.length + ' étapes validées sur 4'}/><div><div className="stat-number">{completed.length}<span className="muted" style={{ fontSize: 18 }}> / 4</span></div><p className="caption">étapes validées</p></div></div><div className="mini-stats"><div className="mini-stat"><div className="row"><Icon name="flame" size={20}/><strong className="stat-number">{stats.streak}</strong></div><p className="caption">jours de pratique</p></div><div className="mini-stat"><div className="row"><Icon name="clock" size={20}/><strong className="stat-number">{Math.round(stats.today.minutes)}</strong></div><p className="caption">minutes enregistrées</p></div></div></section>

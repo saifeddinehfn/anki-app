@@ -20,7 +20,7 @@ test("new state starts with no invented activity or cards and retains independen
   assert.equal(state.profile.level, "A2");
   assert.equal(state.profile.startLevel, "A2");
   assert.equal(state.profile.dailyMinutes, 60);
-  assert.equal(state.profile.weekendMinutes, 240);
+  assert.equal(state.profile.weekendMinutes, 180);
   assert.deepEqual(state.profile.weekendDays, [0, 6]);
   assert.equal(state.profile.foundationDays, 40);
   assert.equal(state.profile.onboarded, false);
@@ -246,7 +246,7 @@ test("the 400 day plan covers each day exactly once and budgets the actual daily
   assert.equal(plan.stages.at(-1).endDay, 400);
   assert.equal(plan.activities.reduce((sum, activity) => sum + activity.minutes, 0), 60);
   assert.equal(plan.cefrCertified, false);
-  assert.deepEqual(plan.activities.map(activity => activity.id), PILLARS);
+  assert.deepEqual(plan.activities.map(activity => activity.id), [...PILLARS, 'grammar']);
   for (let day = 1; day <= 400; day += 1) {
     assert.equal(plan.stages.filter(stage => day >= stage.startDay && day <= stage.endDay).length, 1);
   }
@@ -277,18 +277,18 @@ test("weekday and weekend sessions use the learner's stated schedule and actual 
   const monday = planDay(state, "2026-12-07");
   assert.equal(friday.dailyMinutes, 60);
   assert.equal(friday.isWeekend, false);
-  assert.equal(saturday.dailyMinutes, 240);
-  assert.equal(sunday.dailyMinutes, 240);
+  assert.equal(saturday.dailyMinutes, 180);
+  assert.equal(sunday.dailyMinutes, 180);
   assert.equal(monday.dailyMinutes, 60);
-  assert.equal(saturday.activities.reduce((sum, activity) => sum + activity.minutes, 0), 240);
+  assert.equal(saturday.activities.reduce((sum, activity) => sum + activity.minutes, 0), 180);
   let manualMinutes = 0;
   for (let offset = 0; offset < 400; offset += 1) {
     const weekday = new Date((Date.parse(`${DATE}T00:00:00Z`) + offset * DAY_MS)).getUTCDay();
-    manualMinutes += [0, 6].includes(weekday) ? 240 : 60;
+    manualMinutes += [0, 6].includes(weekday) ? 180 : 60;
   }
   assert.equal(friday.plannedMinutes, manualMinutes);
   assert.equal(friday.plannedHours, manualMinutes / 60);
-  assert.equal(friday.plannedHours, 742);
+  assert.equal(friday.plannedHours, 628);
   assert.equal(planDay(state, addDays(DATE, 39)).phase.isFoundation, true);
   assert.equal(planDay(state, addDays(DATE, 40)).phase.isFoundation, undefined);
   assert.equal(state.profile.level, "A2");
