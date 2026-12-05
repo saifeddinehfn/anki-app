@@ -1,13 +1,15 @@
 {
   "id": "/",
-  "name": "Learn French",
-  "short_name": "Learn French",
-  "description": "Votre français, un peu chaque jour.",
-  "lang": "fr",
-  "start_url": "/",
+  "name": "Saif Training",
+  "short_name": "Saif Training",
+  "description": "Track food, weights, workouts and running with Gemini AI.",
+  "start_url": "/index.html",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#ffffff",
-  "icons": [{ "src": "/learn-french-logo.png", "sizes": "any", "type": "image/png", "purpose": "any" }]
+  "background_color": "#050d19",
+  "theme_color": "#050d19",
+  "orientation": "portrait",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
 }

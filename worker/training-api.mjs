@@ -5,7 +5,7 @@ const json=(body,status=200,headers={})=>new Response(JSON.stringify(body),{stat
 const err=(message,status=400)=>json({error:message},status);
 const clamp=(n,lo=0,hi=8000)=>Math.max(lo,Math.min(hi,Number(n)||0));
 const num=n=>Math.round((Number(n)||0)*10)/10;
-const UA='SaifTraining/1.0 (https://github.com/saifeddinehfn/anki-app)';
+const UA='SaifTraining/1.0 (https://github.com/saifeddinehfn/saif-training)';
 function cleanText(value,len=160){return typeof value==='string'?value.slice(0,len).replace(/[<>]/g,''):'';}
 function productInfo(product){
  const n=product?.nutriments||{};

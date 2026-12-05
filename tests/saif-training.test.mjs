@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {targets,macros,avgWeight,weightDelta,paceMinutes,fmtPace,distMeters,compareProgress,validateFoodItems,chartPoints} from '../public/saif-training/logic.mjs';
-import {FOODS,parseLocalFood,searchFoods,foodEntry} from '../public/saif-training/foods.mjs';
+import {targets,macros,avgWeight,weightDelta,paceMinutes,fmtPace,distMeters,compareProgress,validateFoodItems,chartPoints} from '../public/logic.mjs';
+import {FOODS,parseLocalFood,searchFoods,foodEntry} from '../public/foods.mjs';
 
 test('onboarding calculates reasonable adaptive targets',()=>{
  const t=targets({weight:80,height:180,age:30,sex:'male',activity:'moderate',goal:'cut'});
