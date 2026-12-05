@@ -18,7 +18,7 @@ const NAV = [
   { id: 'today', label: 'Aujourd’hui', icon: 'home' },
   { id: 'cards', label: 'Mes cartes', icon: 'cards' },
   { id: 'practice', label: 'Pratiquer', icon: 'headphones' },
-  { id: 'progress', label: 'Programme', icon: 'path' },
+  { id: 'progress', label: 'Parcours', icon: 'path' },
 ];
 const AR_NAV={today:'اليوم',cards:'البطاقات',practice:'التمارين',progress:'البرنامج'};
 const PILLARS = [
@@ -161,7 +161,7 @@ export default function Home() {
     <a className="skip-link" href="#main-content">Aller au contenu</a>
     <aside className="sidebar"><Brand/><nav className="side-nav" aria-label="Navigation principale">{NAV.map(n => <button key={n.id} className={tab === n.id ? 'active' : ''} aria-current={tab === n.id ? 'page' : undefined} onClick={() => navigate(n.id)}><Icon name={n.icon}/><span>{language==='ar'?AR_NAV[n.id]:n.label}</span></button>)}</nav><div className="side-bottom"><div className="sidebar-note"><strong>Un peu chaque jour.</strong><span>Comprendre, retenir, puis oser parler.</span><div style={{ marginTop: 13 }}><Pill>Jour {plan.day} / {plan.totalDays}</Pill></div></div><Button tone="ghost" icon="settings" onClick={() => setSettings(true)}>Mes préférences</Button><p className="caption tiny">Learn French · 2.0</p></div></aside>
     <div className="app-body">
-      <header className="topbar"><Brand/><div className="topbar-caption">VOTRE FRANÇAIS, AU QUOTIDIEN</div><div className="topbar-actions"><Pill>{state.profile.level} · Objectif C1</Pill><button className="arabic-toggle" aria-pressed={state.profile.arabicHelp} aria-label="Changer la langue d’affichage" onClick={switchLanguage}>{language==='ar'?'Français':'العربية'}</button><IconButton name="settings" label="Mes préférences" onClick={() => setSettings(true)}/></div></header>
+      <header className="topbar"><Brand/><div className="topbar-caption">VOTRE FRANÇAIS, AU QUOTIDIEN</div><div className="topbar-actions"><Pill>{state.profile.level} · Objectif C1</Pill><button className="arabic-toggle" aria-pressed={state.profile.arabicHelp} aria-label="Afficher ou masquer l’aide en arabe" onClick={() => setState(s=>({...s,profile:{...s.profile,arabicHelp:!s.profile.arabicHelp}}))}>ترجمة</button><button className="arabic-toggle" aria-label="Changer la langue d’affichage" onClick={switchLanguage}>{language==='ar'?'Français':'العربية'}</button><IconButton name="settings" label="Mes préférences" onClick={() => setSettings(true)}/></div></header>
       <main id="main-content" ref={main} tabIndex={-1}>
         {!online && <p className="notice storage-warning" role="status">Vous êtes hors connexion. Les contenus déjà consultés restent disponibles ; le coach et les nouveaux niveaux attendront votre retour en ligne.</p>}
         {warning && <div className="notice error storage-warning" role="alert"><p>{warning}</p><div className="row wrap"><Button tone="ghost" className="small" onClick={() => exportBackup(state)}>Exporter mes données</Button><Button tone="ghost" className="small" onClick={() => setWarning('')}>Fermer le message</Button></div></div>}
