@@ -7,11 +7,14 @@ Une application personnelle de français, conçue pour l’iPhone : comprendre, 
 ## Ce que contient la version 2
 
 - Une interface française avec aide en arabe facultative, polices locales Manrope et IBM Plex Sans Arabic, couleurs bleu/blanc/rouge et nouvelle identité visuelle.
-- Un parcours de 400 jours, configuré initialement sur A2 avec 40 jours de consolidation A1–A2, 60 minutes en semaine et 240 minutes par jour de week-end. Le niveau reste un réglage de travail, jamais une certification automatique.
+- Un parcours de 400 jours, configuré initialement sur A2 avec 40 jours de consolidation A1–A2, 60 minutes par jour en semaine et 180 minutes par jour le samedi et le dimanche. Le niveau reste un réglage de travail, jamais une certification automatique.
 - 25 mini-leçons bilingues originales, 24 exercices de bases, écoute segmentée, shadowing, enregistrement local, récupération active, récit écrit et journal.
 - Une bibliothèque de 10 000 phrases françaises distinctes : recherche, niveaux estimés, thèmes, source et auteur, traductions arabes lorsqu’elles existent, et quelques enregistrements humains avec licence explicite.
 - Des cartes personnelles avec modification, pause, suppression et annulation, répétition espacée inspirée de SM-2, et sauvegardes JSON compatibles avec l’ancienne application.
 - Un passage vers ChatGPT par consigne préparée et import de séance JSON. Un coach OpenAI intégré est également implémenté, mais n’est disponible que lorsque ses secrets et sa protection côté serveur sont configurés.
+- Une feuille de route quotidienne de 400 jours, une checklist, un minuteur par technique et des statistiques fondées sur les sessions enregistrées.
+- Des ressources TV5MONDE, RFI, Anki et Conseil de l'Europe, avec des consignes pratiques et des points de grammaire.
+- La bascule français/arabe dans la navigation et le programme de travail.
 - Une installation sur l’écran d’accueil de l’iPhone. Les ressources publiques déjà consultées sont mises en cache ; le coach et les audios distants demandent une connexion.
 
 Le nombre de jours, de cartes ou d’heures ne prouve pas un niveau C1. Les phrases ne constituent pas un classement scientifiquement vérifié des « 10 000 phrases les plus fréquentes ». Les niveaux du corpus sont indicatifs ; voir les documents ci-dessous.
