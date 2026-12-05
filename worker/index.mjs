@@ -1,3 +1,4 @@
+import { handleTrainingApi } from "./training-api.mjs";
 import {
   COACH_BODY_LIMIT, DEFAULT_COACH_MODEL, COACH_RESPONSE_SCHEMA, COACH_SYSTEM_PROMPT,
   validateCoachRequest, validateCoachResponse, consumeCoachQuota,
@@ -146,6 +147,7 @@ export class CoachLimits {
 export default {
   async fetch(request, env) {
     if (new URL(request.url).pathname.startsWith("/api/coach")) return handleCoach(request, env);
+    if (new URL(request.url).pathname.startsWith("/api/training/")) return handleTrainingApi(request, env);
     return env.ASSETS.fetch(request);
   },
 };
