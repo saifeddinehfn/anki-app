@@ -266,7 +266,7 @@ async function main() {
     assert.equal(persisted.sessions[0].lesson.title, sampleLesson.title);
     assert.deepEqual(engine.validateImport(persisted).state.sessions[0].lesson, persisted.sessions[0].lesson);
     await mount(React.createElement(Home));
-    await click(button('Programme'));
+    await click(button('Parcours'));
     assert.ok(labelButton('Reprendre ' + sampleLesson.title));
     pass('Root ChatGPT lesson import saves the complete lesson and restores it after a fresh mount');
 
